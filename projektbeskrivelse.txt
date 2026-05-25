@@ -1,0 +1,103 @@
+PROJEKTBESKRIVELSE — Xmas: Julemarkeds-mailsystem med lokal AI
+================================================================
+
+FORMÅL
+------
+Projektet er et Java-baseret automatiseringssystem til håndtering af
+leverandørkommunikation i forbindelse med et julemærked. Systemet kan
+generere personlige invitationsmails til potentielle leverandører, læse
+deres svar og automatisk klassificere dem som JA, NEJ eller UKENDT —
+enten via regelbaseret analyse eller ved hjælp af en lokal AI-model.
+
+BAGGRUND
+--------
+Projektet er udviklet som del af 4. semester på en datamatikeruddannelse
+inden for faget AIDA (AI-Drevet Applikationsudvikling). Det demonstrerer,
+hvordan man kan kombinere klassisk Java-udvikling med lokal AI-integration
+(Ollama/llama3.2) i en praktisk, virkelighedsnær applikation.
+
+HVAD SYSTEMET GØR
+-----------------
+1. Læser leverandørdata (navn, email, website, beskrivelse) fra et Excel-ark.
+2. Genererer individuelle mailfiler (.txt) ud fra en tekstskabelon med
+   placeholders, som udfyldes med den enkelte leverandørs data.
+3. Skriver status og filsti tilbage til Excel efter generering.
+4. Læser indkomne svar — enten fra lokale testfiler eller via IMAP (email).
+5. Matcher svarmails til den korrekte leverandør via email-adresse eller
+   rækkenummer.
+6. Klassificerer svarene som JA, NEJ eller UKENDT.
+7. Opdaterer Excel med svarstatus, dato, afsender og uddrag af svarteksten.
+
+ANALYSEMETODER
+--------------
+Systemet understøtter to udskiftelige analysemetoder (interface-baseret):
+
+  - Regelbaseret analyse: Søger efter nøgleord som "ja", "interesseret",
+    "nej", "ikke interesseret" mv. med negationscheck.
+
+  - LLM-baseret analyse: Sender svarteksten til en lokal Ollama-instans
+    (llama3.2, localhost:11434) og beder modellen klassificere svaret.
+    Falder automatisk tilbage til regelbaseret analyse, hvis LLM'en ikke
+    er tilgængelig.
+
+TEKNOLOGIER
+-----------
+  - Java 24              Primært programmeringssprog
+  - Apache POI 5.3       Læsning og skrivning af Excel-filer (.xlsx)
+  - angus-mail 2.0       IMAP-integration til hentning af indkomne mails
+  - Ollama + llama3.2    Lokal LLM til AI-baseret svaranalyse
+  - JUnit 5              Unit tests
+  - Maven                Byggeværktøj og afhængighedsstyring
+
+ARKITEKTUR
+----------
+Systemet er opbygget efter separation of concerns-princippet, hvor hver
+klasse har ét veldefineret ansvar:
+
+  Main                          Menubaseret brugerflade (valgmuligheder 0–4)
+  ExcelHeaderService            Opretter og formaterer kolonneoverskrifter
+  VendorService                 Læser leverandørdata fra Excel
+  MailGeneratorService          Orkestrer mailgenerering
+    MailTemplate                Renderer skabelon med placeholders
+    MailFileService             Skriver .txt-filer til disk
+    ExcelUpdateService          Skriver MailStatus og MailFil til Excel
+  ProcessIncomingRepliesService Orkestrer svarbehandling
+    LocalIncomingMailService    Læser simulerede svarfiler fra input/mails/
+    IncomingMailService         Henter mails via IMAP
+    CustomerMatcherService      Matcher mail til leverandør
+    ReplyAnalysisService        Regelbaseret svarklassificering
+    LlmReplyAnalysisService     AI-baseret svarklassificering via Ollama
+    ExcelReplyUpdateService     Skriver svardata tilbage til Excel
+
+PROJEKTETS LÆRINGSMÅL
+---------------------
+Teknisk:
+  - Arbejde med Apache POI til Excel-integration
+  - Interface-baseret design (udskiftelige implementationer)
+  - HTTP-kald i ren Java (java.net.http.HttpClient) uden ekstra libraries
+  - IMAP-integration med Jakarta Mail
+  - Integration af lokal LLM i en Java-applikation
+
+Arkitektur og proces:
+  - Plan-drevet udvikling: spec og arkitektur defineres før kode skrives
+  - Opgavenedbrydning: store mål omsættes til konkrete, håndterbare trin
+  - MVP-tænkning: levér det der virker, og byg til at kunne udvide
+  - Robusthed: fejl hos én leverandør stopper ikke behandlingen af de andre
+  - AI-assisteret udvikling med Claude Code som udviklingsassistent
+
+AFGRÆNSNING (MVP)
+-----------------
+Følgende er bevidst ikke inkluderet i denne version:
+  - Reel mailsending (systemet genererer filer, sender ikke)
+  - Database (Excel bruges som datastore)
+  - Grafisk brugergrænseflade
+
+MAPPESTRUKTUR
+-------------
+  src/          Java-kildekode
+  data/         Excel-fil med leverandørdata
+  input/mails/  Simulerede indkomne svarfiler (.txt)
+  output/       Genererede mailfiler (.txt)
+  target/       Kompileret kode (Maven)
+  pom.xml       Maven-projektfil
+  PROJEKT.md    Teknisk dokumentation og arkitekturdiagram

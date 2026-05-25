@@ -1,0 +1,15 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//usr/local/bin/**)",
+      "Read(//usr/local/**)",
+      "Bash(unzip -l Vendors.numbers)",
+      "Bash(unzip -p Vendors.numbers Index/Tables/DataList-905254.iwa)",
+      "Bash(grep -v '^[^a-zA-Z]*$')",
+      "Bash(grep -v '^[^a-zA-ZæøåÆØÅ]*$')",
+      "Bash(grep -v '^.\\\\{1\\\\}$')",
+      "Bash(osascript *)",
+      "Bash(mvn test *)"
+    ]
+  }
+}
